@@ -229,11 +229,9 @@ export async function resetCountingGame(client, guildId, startNumber = 1) {
   });
 }
 
-
-export async function recordCorrectCount(client, guildId, userId, message = null) {
+export async function recordCorrectCount(client, guildId, userId) {
   const config = await getCountingGameConfig(client, guildId);
   const leaderboard = { ...config.leaderboard };
-
   leaderboard[userId] = (leaderboard[userId] || 0) + 1;
 
   const updatedConfig = {
@@ -241,33 +239,9 @@ export async function recordCorrectCount(client, guildId, userId, message = null
     leaderboard,
     lastUserId: userId,
     currentStreak: (config.currentStreak || 0) + 1,
-    bestStreak: Math.max(
-      config.bestStreak || 0,
-      (config.currentStreak || 0) + 1,
-    ),
+    bestStreak: Math.max(config.bestStreak || 0, (config.currentStreak || 0) + 1),
     nextNumber: (config.nextNumber || 1) + 1,
   };
-
-  const savedConfig = await saveCountingGameConfig(
-    client,
-    guildId,
-    updatedConfig,
-  );
-
-  // React with a checkmark after the count is successfully saved.
-  if (message) {
-    try {
-      await message.react('✅');
-    } catch (error) {
-      logger.warn('Failed to react to successful count:', {
-        messageId: message.id,
-        error: error.message,
-      });
-    }
-  }
-
-  return savedConfig;
-}
 
   return saveCountingGameConfig(client, guildId, updatedConfig);
 }
