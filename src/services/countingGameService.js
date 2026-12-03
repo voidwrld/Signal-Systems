@@ -266,7 +266,6 @@ export async function recordCorrectCount(client, guildId, userId, message = null
   }
 
   return savedConfig;
-}
 
 export function getCountingSystemChoices() {
   return Object.entries(COUNTING_SYSTEMS).map(([value, system]) => ({
