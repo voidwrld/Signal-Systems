@@ -173,4 +173,3 @@ export default {
       return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Something went wrong while managing the counting game.' });
     }
   },
-};
