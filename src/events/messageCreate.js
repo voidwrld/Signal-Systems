@@ -149,6 +149,7 @@ async function handlePrefixCommand(message, client) {
 async function handleCountingGame(message, client) {
   try {
     const config = await getCountingGameConfig(client, message.guild.id);
+
     if (!config.enabled || !config.channelId || message.channel.id !== config.channelId) {
       return false;
     }
@@ -157,8 +158,10 @@ async function handleCountingGame(message, client) {
     const validCount = isValidCountingMessage(content, config);
     const invalidAttempt = !validCount || message.author.id === config.lastUserId;
 
+    // Handle incorrect counts
     if (invalidAttempt) {
       await message.delete().catch(() => {});
+
       await saveCountingGameConfig(client, message.guild.id, {
         ...config,
         nextNumber: 1,
@@ -166,13 +169,34 @@ async function handleCountingGame(message, client) {
         currentStreak: 0,
       });
 
-      const failureMessage = await message.channel.send(`❌ Count broken by <@${message.author.id}>. The sequence has been reset to **1**.`);
+      const failureMessage = await message.channel.send(
+        `❌ Count broken by <@${message.author.id}>. The sequence has been reset to **1**.`
+      );
+
       setTimeout(() => {
         failureMessage.delete().catch(() => {});
       }, 10000);
 
       return true;
     }
+
+    // Record the successful count
+    await recordCorrectCount(client, message.guild.id, message.author.id);
+
+    // React with a checkmark ONLY after a successful count
+    await message.react('✅').catch((error) => {
+      logger.warn('Failed to react to successful count:', {
+        messageId: message.id,
+        error: error.message,
+      });
+    });
+
+    return true;
+  } catch (error) {
+    logger.error('Error handling counting game:', error);
+    return false;
+  }
+}
 
     await recordCorrectCount(client, message.guild.id, message.author.id);
     return true;
